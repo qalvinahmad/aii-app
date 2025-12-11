@@ -1,0 +1,7 @@
+#!/opt/homebrew/Cellar/yt-dlp/2025.11.12_1/libexec/bin/python
+import sys
+from yt_dlp import main
+if __name__ == '__main__':
+    if sys.argv[0].endswith('.exe'):
+        sys.argv[0] = sys.argv[0][:-4]
+    sys.exit(main())
