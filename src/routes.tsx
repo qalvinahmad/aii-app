@@ -22,7 +22,7 @@ const routes: IRoute[] = [
     icon: <Icon as={MdPictureAsPdf} width="20px" height="20px" color="inherit" />,
   },
   {
-    name: 'Image Formatter',
+    name: 'Image Tools',
     layout: '/admin',
     path: '/image-formatter',
     icon: <Icon as={MdImage} width="20px" height="20px" color="inherit" />,

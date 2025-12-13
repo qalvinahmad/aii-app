@@ -3,7 +3,7 @@ import { IRoute } from "types/navigation";
 // NextJS Requirement
 export const isWindowAvailable = () => typeof window !== "undefined";
 
-export const findCurrentRoute = (routes: IRoute[]): IRoute => { 
+export const findCurrentRoute = (routes: IRoute[]): IRoute => {
   const foundRoute: IRoute = routes.find(
     (route) =>
       isWindowAvailable() &&
@@ -16,7 +16,7 @@ export const findCurrentRoute = (routes: IRoute[]): IRoute => {
 
 export const getActiveRoute = (routes: IRoute[]): string => {
   const route = findCurrentRoute(routes);
-  return route?.name || "Default Brand Text";
+  return route?.name || "aii - useful tools";
 };
 
 export const getActiveNavbar = (routes: IRoute[]): boolean => {

@@ -6,7 +6,8 @@ import {
   useColorModeValue
 } from '@chakra-ui/react'
 import { SearchIcon } from '@chakra-ui/icons'
-export function SearchBar (props: {
+import { useLanguage } from 'contexts/LanguageContext'
+export function SearchBar(props: {
   variant?: string
   background?: string
   children?: JSX.Element
@@ -23,6 +24,7 @@ export function SearchBar (props: {
     borderRadius,
     ...rest
   } = props
+  const { t } = useLanguage()
   // Chakra Color Mode
   const searchIconColor = useColorModeValue('gray.700', 'white')
   const inputBg = useColorModeValue('secondaryGray.300', 'navy.900')
@@ -54,7 +56,7 @@ export function SearchBar (props: {
         fontWeight='500'
         _placeholder={{ color: 'gray.400', fontSize: '14px' }}
         borderRadius={borderRadius ? borderRadius : '30px'}
-        placeholder={placeholder ? placeholder : 'Search...'}
+        placeholder={placeholder ? placeholder : t('Search...')}
       />
     </InputGroup>
   )

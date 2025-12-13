@@ -20,11 +20,12 @@ import {
 import { ItemContent } from 'components/menu/ItemContent';
 import { SearchBar } from 'components/navbar/searchBar/SearchBar';
 import { SidebarResponsive } from 'components/sidebar/Sidebar';
+import { useLanguage } from 'contexts/LanguageContext';
 // Assets
 
 import { FaEthereum } from 'react-icons/fa';
 import { IoMdMoon, IoMdSunny } from 'react-icons/io';
-import { MdInfoOutline, MdNotificationsNone } from 'react-icons/md';
+import { MdInfoOutline, MdNotificationsNone, MdLanguage } from 'react-icons/md';
 import routes from 'routes';
 export default function HeaderLinks(props: {
   secondary: boolean;
@@ -33,6 +34,7 @@ export default function HeaderLinks(props: {
 }) {
   const { secondary } = props;
   const { colorMode, toggleColorMode } = useColorMode();
+  const { t, language, setLanguage } = useLanguage();
   // Chakra Color Mode
   const navbarIcon = useColorModeValue('gray.400', 'white');
   let menuBg = useColorModeValue('white', 'navy.800');
@@ -142,9 +144,69 @@ export default function HeaderLinks(props: {
                 color={textColor}
                 bg="transparent"
               >
-                About Me
+                {t('About Me')}
               </Button>
             </Link>
+          </Flex>
+        </MenuList>
+      </Menu>
+
+      <Menu>
+        <MenuButton p="0px" position="relative">
+          <Icon
+            mt="6px"
+            as={MdLanguage}
+            color={navbarIcon}
+            w="18px"
+            h="18px"
+            me="10px"
+          />
+          <Box
+            position="absolute"
+            bottom="-4px"
+            right="4px"
+            bg="brand.500"
+            color="white"
+            fontSize="8px"
+            fontWeight="bold"
+            px="4px"
+            py="1px"
+            borderRadius="4px"
+            lineHeight="1"
+          >
+            {language.toUpperCase()}
+          </Box>
+        </MenuButton>
+        <MenuList
+          boxShadow={shadow}
+          p="20px"
+          me={{ base: '30px', md: 'unset' }}
+          borderRadius="20px"
+          bg={menuBg}
+          border="none"
+          mt="22px"
+          minW={{ base: 'unset' }}
+          maxW={{ base: '360px', md: 'unset' }}
+        >
+          <Flex flexDirection="column">
+            <MenuItem
+              _hover={{ bg: 'none' }}
+              _focus={{ bg: 'none' }}
+              borderRadius="8px"
+              px="14px"
+              onClick={() => setLanguage('en')}
+            >
+              <Text fontSize="sm">English</Text>
+            </MenuItem>
+            <MenuItem
+              _hover={{ bg: 'none' }}
+              _focus={{ bg: 'none' }}
+              borderRadius="8px"
+              px="14px"
+              onClick={() => setLanguage('id')}
+            >
+              <Text fontSize="sm">Indonesia</Text>
+            </MenuItem>
           </Flex>
         </MenuList>
       </Menu>
@@ -197,34 +259,9 @@ export default function HeaderLinks(props: {
               pt="16px"
               pb="10px"
               w="100%"
-              borderBottom="1px solid"
-              borderColor={borderColor}
-              fontSize="sm"
-              fontWeight="700"
-              color={textColor}
             >
-              👋&nbsp; Hey, Guest
+              👋&nbsp; {t('Hey, Guest')}
             </Text>
-          </Flex>
-          <Flex flexDirection="column" p="10px">
-            <MenuItem
-              _hover={{ bg: 'none' }}
-              _focus={{ bg: 'none' }}
-              color="red.400"
-              borderRadius="8px"
-              px="14px"
-              onClick={() => {
-                // @ts-ignore
-                if (window.electronAPI && window.electronAPI.exitApp) {
-                  // @ts-ignore
-                  window.electronAPI.exitApp();
-                } else {
-                  console.log("Exit app not available in browser mode");
-                }
-              }}
-            >
-              <Text fontSize="sm">Log out</Text>
-            </MenuItem>
           </Flex>
         </MenuList>
       </Menu>

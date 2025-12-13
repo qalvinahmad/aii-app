@@ -10,6 +10,8 @@ import {
     Card,
     Heading,
     useDisclosure,
+    Badge,
+    HStack,
 } from '@chakra-ui/react';
 import {
     FaFileWord,
@@ -17,156 +19,58 @@ import {
     FaFileExcel,
     FaFilePowerpoint,
     FaFileImage,
-    FaFileSignature,
-    FaFileAlt,
     FaObjectGroup,
     FaFileExport,
 } from 'react-icons/fa';
 import { BsFileEarmarkPdfFill, BsFileEarmarkImageFill } from 'react-icons/bs';
 import { MdPictureAsPdf, MdImage } from 'react-icons/md';
-import { useState } from 'react';
-import PdfModal from './PdfModal'; // Import the new modal component
+import { useState, useEffect } from 'react';
+import PdfModal from './PdfModal';
+import { useLanguage } from '../../../contexts/LanguageContext';
 
-// Define the tool type
 type PdfTool = {
     id: string;
-    title: string;
-    description: string;
+    titleKey: string;
+    descKey: string;
     icon: any;
     color: string;
     bgColor: string;
 };
 
-// Local declaration removed. Please use src/types/electron.d.ts
-
-// Tool data
+// Tool data with translation keys
 const tools: PdfTool[] = [
     // --- FROM PDF ---
-    {
-        id: 'pdf-to-word',
-        title: 'PDF to Word',
-        description: 'Convert your PDF file to editable DOC or DOCX document.',
-        icon: FaFilePdf,
-        color: '#E53E3E',
-        bgColor: '#FED7D7',
-    },
-    {
-        id: 'pdf-to-excel',
-        title: 'PDF to Excel',
-        description: 'Edit the tables inside your file by converting it into an Excel spreadsheet.',
-        icon: BsFileEarmarkPdfFill,
-        color: '#E53E3E',
-        bgColor: '#FED7D7',
-    },
-    {
-        id: 'pdf-to-ppt',
-        title: 'PDF to PowerPoint',
-        description: 'Transform PDF to editable PPT and PPTX presentations.',
-        icon: FaFilePdf,
-        color: '#E53E3E',
-        bgColor: '#FED7D7',
-    },
-    {
-        id: 'pdf-to-images',
-        title: 'PDF to Images',
-        description: 'Convert and extract each page of your PDF file into different images.',
-        icon: MdPictureAsPdf,
-        color: '#E53E3E',
-        bgColor: '#FED7D7',
-    },
-    {
-        id: 'pdf-to-png',
-        title: 'PDF to PNG',
-        description: 'Extract each page of your PDF to & convert them to PNG.',
-        icon: FaFilePdf,
-        color: '#E53E3E',
-        bgColor: '#FED7D7',
-    },
-    {
-        id: 'extract-pdf',
-        title: 'Extract PDF',
-        description: 'Split your PDF and extract only the PDF pages that you want.',
-        icon: FaFileExport,
-        color: '#E53E3E',
-        bgColor: '#FED7D7',
-    },
-
+    { id: 'pdf-to-word', titleKey: 'pdf.pdfToWord', descKey: 'pdf.pdfToWordDesc', icon: FaFilePdf, color: '#E53E3E', bgColor: '#FED7D7' },
+    { id: 'pdf-to-excel', titleKey: 'pdf.pdfToExcel', descKey: 'pdf.pdfToExcelDesc', icon: BsFileEarmarkPdfFill, color: '#E53E3E', bgColor: '#FED7D7' },
+    { id: 'pdf-to-ppt', titleKey: 'pdf.pdfToPpt', descKey: 'pdf.pdfToPptDesc', icon: FaFilePdf, color: '#E53E3E', bgColor: '#FED7D7' },
+    { id: 'pdf-to-images', titleKey: 'pdf.pdfToImages', descKey: 'pdf.pdfToImagesDesc', icon: MdPictureAsPdf, color: '#E53E3E', bgColor: '#FED7D7' },
+    { id: 'pdf-to-png', titleKey: 'pdf.pdfToPng', descKey: 'pdf.pdfToPngDesc', icon: FaFilePdf, color: '#E53E3E', bgColor: '#FED7D7' },
+    { id: 'extract-pdf', titleKey: 'pdf.extractPdf', descKey: 'pdf.extractPdfDesc', icon: FaFileExport, color: '#E53E3E', bgColor: '#FED7D7' },
     // --- TO PDF (OFFICE) ---
-    {
-        id: 'word-to-pdf',
-        title: 'Word to PDF',
-        description: 'Convert Word DOC and DOCX formats to PDF files.',
-        icon: FaFileWord,
-        color: '#2B579A',
-        bgColor: '#E8F0FE',
-    },
-    {
-        id: 'excel-to-pdf',
-        title: 'Excel to PDF',
-        description: 'Convert Excel spreadsheet to PDF & make them easier to read & share.',
-        icon: FaFileExcel,
-        color: '#217346',
-        bgColor: '#C6F6D5',
-    },
-    {
-        id: 'ppt-to-pdf',
-        title: 'PowerPoint to PDF',
-        description: 'Convert PowerPoint slideshows to PDF format for easy sharing.',
-        icon: FaFilePowerpoint,
-        color: '#D24726',
-        bgColor: '#FEEBC8',
-    },
-
+    { id: 'word-to-pdf', titleKey: 'pdf.wordToPdf', descKey: 'pdf.wordToPdfDesc', icon: FaFileWord, color: '#2B579A', bgColor: '#E8F0FE' },
+    { id: 'excel-to-pdf', titleKey: 'pdf.excelToPdf', descKey: 'pdf.excelToPdfDesc', icon: FaFileExcel, color: '#217346', bgColor: '#C6F6D5' },
+    { id: 'ppt-to-pdf', titleKey: 'pdf.pptToPdf', descKey: 'pdf.pptToPdfDesc', icon: FaFilePowerpoint, color: '#D24726', bgColor: '#FEEBC8' },
     // --- TO PDF (IMAGES) ---
-    {
-        id: 'images-to-pdf',
-        title: 'Images to PDF',
-        description: 'Convert JPG, PNG, BMP & many more image formats to PDF.',
-        icon: MdImage,
-        color: '#3182CE',
-        bgColor: '#BEE3F8',
-    },
-    {
-        id: 'jpg-to-pdf',
-        title: 'JPG to PDF',
-        description: 'Convert JPEG and JPG images to PDF files in a few seconds.',
-        icon: FaFileImage,
-        color: '#2B6CB0',
-        bgColor: '#EBF8FF',
-    },
-    {
-        id: 'png-to-pdf',
-        title: 'PNG to PDF',
-        description: 'Turn your PNG images into readable PDF files.',
-        icon: BsFileEarmarkImageFill,
-        color: '#3182CE',
-        bgColor: '#EBF8FF',
-    },
-    {
-        id: 'bpm-to-pdf',
-        title: 'BMP to PDF',
-        description: 'Convert easily your Bitmap images to PDF documents.',
-        icon: FaFileImage,
-        color: '#38A169',
-        bgColor: '#F0FFF4',
-    },
-
+    { id: 'images-to-pdf', titleKey: 'pdf.imagesToPdf', descKey: 'pdf.imagesToPdfDesc', icon: MdImage, color: '#3182CE', bgColor: '#BEE3F8' },
+    { id: 'jpg-to-pdf', titleKey: 'pdf.jpgToPdf', descKey: 'pdf.jpgToPdfDesc', icon: FaFileImage, color: '#2B6CB0', bgColor: '#EBF8FF' },
+    { id: 'png-to-pdf', titleKey: 'pdf.pngToPdf', descKey: 'pdf.pngToPdfDesc', icon: BsFileEarmarkImageFill, color: '#3182CE', bgColor: '#EBF8FF' },
+    { id: 'bpm-to-pdf', titleKey: 'pdf.bmpToPdf', descKey: 'pdf.bmpToPdfDesc', icon: FaFileImage, color: '#38A169', bgColor: '#F0FFF4' },
     // --- UTILS ---
-    {
-        id: 'merge-pdfs',
-        title: 'Merge PDFs',
-        description: 'Merge several PDF files into one single document with our PDF merger.',
-        icon: FaObjectGroup,
-        color: '#38A169',
-        bgColor: '#C6F6D5',
-    },
+    { id: 'merge-pdfs', titleKey: 'pdf.mergePdfs', descKey: 'pdf.mergePdfsDesc', icon: FaObjectGroup, color: '#38A169', bgColor: '#C6F6D5' },
 ];
 
 export default function PdfConverter() {
+    const { language, t } = useLanguage();
     const textColor = useColorModeValue('secondaryGray.900', 'white');
     const cardBg = useColorModeValue('white', 'navy.800');
     const grayText = useColorModeValue('gray.500', 'gray.400');
-    // const brandColor = useColorModeValue('brand.500', 'brand.400'); // Unused
+
+    // Hydration fix
+    const [isMounted, setIsMounted] = useState(false);
+
+    useEffect(() => {
+        setIsMounted(true);
+    }, []);
 
     // Modal State
     const { isOpen, onOpen, onClose } = useDisclosure();
@@ -174,7 +78,7 @@ export default function PdfConverter() {
 
     const handleToolClick = (toolId: string) => {
         if (typeof window === 'undefined' || !window.electronAPI) {
-            alert('This feature only works in the desktop application.');
+            alert(t('pdf.desktopOnly'));
             return;
         }
 
@@ -187,11 +91,25 @@ export default function PdfConverter() {
     return (
         <Box pt={{ base: '130px', md: '80px', xl: '80px' }}>
             <Flex direction="column" align="center" justify="center" mb="40px">
-                <Heading color={textColor} fontSize="3xl" fontWeight="800" mb="10px">
-                    Most Popular PDF Tools
-                </Heading>
+                <HStack spacing={3} mb="10px">
+                    <Heading color={textColor} fontSize="3xl" fontWeight="800">
+                        {t('pdf.title')}
+                    </Heading>
+                    {isMounted && (
+                        <Badge
+                            colorScheme="brand"
+                            fontSize="sm"
+                            px={3}
+                            py={1}
+                            borderRadius="full"
+                            textTransform="uppercase"
+                        >
+                            {language.toUpperCase()}
+                        </Badge>
+                    )}
+                </HStack>
                 <Text color={grayText} fontSize="md" mb="30px" textAlign="center">
-                    Manage your PDF files efficiently with our comprehensive suite of tools.
+                    {t('pdf.description')}
                 </Text>
             </Flex>
 
@@ -237,7 +155,7 @@ export default function PdfConverter() {
                                 fontWeight="800"
                                 mb="8px"
                             >
-                                {tool.title}
+                                {t(tool.titleKey)}
                             </Text>
                             <Text
                                 color={grayText}
@@ -245,7 +163,7 @@ export default function PdfConverter() {
                                 lineHeight="1.6"
                                 noOfLines={3}
                             >
-                                {tool.description}
+                                {t(tool.descKey)}
                             </Text>
                         </Flex>
                     </Card>
@@ -253,7 +171,7 @@ export default function PdfConverter() {
             </SimpleGrid>
 
             {/* Use the new extracted Modal */}
-            <PdfModal isOpen={isOpen} onClose={onClose} tool={activeTool} />
+            <PdfModal isOpen={isOpen} onClose={onClose} tool={activeTool ? { ...activeTool, title: t(activeTool.titleKey), description: t(activeTool.descKey) } : null} />
         </Box>
     );
 }

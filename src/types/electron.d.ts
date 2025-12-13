@@ -26,6 +26,9 @@ declare global {
                 onProgress: (callback: (data: { progress: number }) => void) => void;
                 removeProgressListener: () => void;
             };
+            jdownloader?: {
+                addLinks: (options: { urls: string[] | string; packageName?: string }) => Promise<{ success: boolean; error?: string }>;
+            };
             platform?: string;
             isElectron?: boolean;
         };

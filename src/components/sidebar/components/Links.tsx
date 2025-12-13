@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { IRoute } from 'types/navigation';
 import { usePathname } from 'next/navigation';
 import { useCallback } from 'react';
+import { useLanguage } from 'contexts/LanguageContext';
 
 interface SidebarLinksProps {
   routes: IRoute[];
@@ -13,6 +14,7 @@ interface SidebarLinksProps {
 
 export function SidebarLinks(props: SidebarLinksProps) {
   const { routes } = props;
+  const { t } = useLanguage();
 
   //   Chakra color mode
   const pathname = usePathname();
@@ -77,7 +79,7 @@ export function SidebarLinks(props: SidebarLinksProps) {
                           : 'normal'
                       }
                     >
-                      {route.name}
+                      {t(route.name)}
                     </Text>
                   </Flex>
                   <Box
@@ -112,7 +114,7 @@ export function SidebarLinks(props: SidebarLinksProps) {
                       activeRoute(route.path.toLowerCase()) ? 'bold' : 'normal'
                     }
                   >
-                    {route.name}
+                    {t(route.name)}
                   </Text>
                   <Box h="36px" w="4px" bg="brand.400" borderRadius="5px" />
                 </HStack>

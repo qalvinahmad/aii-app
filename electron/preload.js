@@ -15,6 +15,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
             ipcRenderer.removeAllListeners('youtube:progress');
         }
     },
+    jdownloader: {
+        addLinks: (options) => ipcRenderer.invoke('jdownloader:addLinks', options)
+    },
 
     // PDF Converter methods
     pdf: {

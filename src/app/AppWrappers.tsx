@@ -6,6 +6,12 @@ import 'styles/MiniCalendar.css';
 import { ChakraProvider } from '@chakra-ui/react';
 import theme from '../theme/theme';
 
+import { LanguageProvider } from '../contexts/LanguageContext';
+
 export default function AppWrappers({ children }: { children: ReactNode }) {
-  return <ChakraProvider theme={theme}>{children}</ChakraProvider>;
+  return (
+    <LanguageProvider>
+      <ChakraProvider theme={theme}>{children}</ChakraProvider>
+    </LanguageProvider>
+  );
 }

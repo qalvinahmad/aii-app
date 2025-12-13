@@ -7,10 +7,16 @@ const { PDFDocument } = require('pdf-lib');
 const mammoth = require('mammoth');
 const pdfParse = require('pdf-parse');
 const XLSX = require('xlsx');
-// const pdfImgConvert = require('pdf-img-convert'); // Removed due to native build issues
+
+// Import ffmpeg-static for merging
+const ffmpegPath = require('ffmpeg-static').replace(
+    'app.asar',
+    'app.asar.unpacked'
+);
 
 // Determine if we're in development or production
 const isDev = process.env.NODE_ENV === 'development' || !app.isPackaged;
+
 
 let mainWindow;
 
@@ -135,6 +141,20 @@ ipcMain.handle('youtube:getInfo', async (event, url) => {
     });
 });
 
+// Check if yt-dlp is available
+ipcMain.handle('youtube:checkYtDlp', async () => {
+    return new Promise((resolve) => {
+        const ytdlpPath = getYtDlpPath();
+        exec(`"${ytdlpPath}" --version`, (error, stdout) => {
+            if (error) {
+                resolve({ available: false, error: error.message });
+            } else {
+                resolve({ available: true, version: stdout.trim() });
+            }
+        });
+    });
+});
+
 // Download video
 ipcMain.handle('youtube:download', async (event, { url, formatId, title }) => {
     // Let user select download location
@@ -154,12 +174,15 @@ ipcMain.handle('youtube:download', async (event, { url, formatId, title }) => {
 
     const outputPath = result.filePath;
     const ytdlpPath = getYtDlpPath();
+    const ext = path.extname(outputPath).replace('.', '') || 'mp4';
 
     return new Promise((resolve, reject) => {
         const args = [
             '-f', formatId,
             '-o', outputPath,
             '--no-playlist',
+            '--ffmpeg-location', ffmpegPath,
+            '--merge-output-format', ext,
             url
         ];
 
@@ -195,18 +218,36 @@ ipcMain.handle('youtube:download', async (event, { url, formatId, title }) => {
     });
 });
 
-// Check if yt-dlp is available
-ipcMain.handle('youtube:checkYtDlp', async () => {
-    return new Promise((resolve) => {
-        const ytdlpPath = getYtDlpPath();
-        exec(`"${ytdlpPath}" --version`, (error, stdout) => {
-            if (error) {
-                resolve({ available: false, error: error.message });
-            } else {
-                resolve({ available: true, version: stdout.trim() });
+// --- JDownloader Integration ---
+ipcMain.handle('jdownloader:addLinks', async (event, { urls, packageName }) => {
+    try {
+        const postData = new URLSearchParams();
+        postData.append('urls', Array.isArray(urls) ? urls.join('\n') : urls);
+        if (packageName) {
+            postData.append('package', packageName);
+        }
+        postData.append('source', 'Alvin Ahmad App'); // Branding
+
+        const response = await fetch('http://127.0.0.1:9666/flash/add', {
+            method: 'POST',
+            body: postData,
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
             }
         });
-    });
+
+        if (response.ok) {
+            return { success: true };
+        } else {
+            return { success: false, error: `JDownloader returned ${response.status}` };
+        }
+    } catch (error) {
+        console.error('JDownloader error:', error);
+        return {
+            success: false,
+            error: 'Failed to connect to JDownloader. Make sure JDownloader 2 is running and Click\'n\'Load is enabled.'
+        };
+    }
 });
 
 // --- Temp File Handler ---
