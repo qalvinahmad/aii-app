@@ -459,6 +459,7 @@ export default function YoutubeDownloader() {
                                                 <Flex gap={4} mb={4} align="start">
                                                     <Image
                                                         src={singleVideoInfo.thumbnail}
+                                                        alt={singleVideoInfo.title}
                                                         borderRadius="xl"
                                                         w="180px"
                                                         h="100px"
@@ -656,11 +657,11 @@ export default function YoutubeDownloader() {
                                     {/* Queue Area */}
                                     {queue.length > 0 && (
                                         <Card bg={cardBg} p="30px" boxShadow="lg" borderRadius="30px" flex="1">
-                                            <Flex justify="space-between" align="center" mb={4}>
+                                            <Flex justify="space-between" align="center" mb={4} wrap="wrap" gap={3}>
                                                 <Text fontSize="lg" fontWeight="bold" color={textColor}>
                                                     {t('youtube.queue')} ({queue.length})
                                                 </Text>
-                                                <HStack>
+                                                <HStack wrap="wrap" spacing={2}>
                                                     <Button
                                                         size="sm"
                                                         colorScheme="telegram"

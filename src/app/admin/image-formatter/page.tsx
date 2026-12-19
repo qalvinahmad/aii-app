@@ -399,13 +399,13 @@ export default function ImageFormatter() {
                                         <input {...getSimpleInput()} />
                                         {simplePreview ? (
                                             <VStack>
-                                                <Image src={simplePreview} maxH="300px" borderRadius="xl" shadow="md" />
+                                                <Image src={simplePreview} alt="Selected image preview" maxH="300px" borderRadius="xl" shadow="md" />
                                                 <Text fontSize="sm" color={grayText} mt="2">{simpleFile?.name} ({(simpleFile?.size! / 1024 / 1024).toFixed(2)} MB)</Text>
                                                 <Button size="sm" colorScheme="red" onClick={(e) => { e.stopPropagation(); setSimpleFile(null); setSimplePreview(null); }}>{t('image.remove')}</Button>
                                             </VStack>
                                         ) : (
                                             <VStack>
-                                                <Image src="/img/dashboards/upload.gif" boxSize="80px" objectFit="contain" />
+                                                <Image src="/img/dashboards/upload.gif" alt="" boxSize="80px" objectFit="contain" />
                                                 <Text fontSize="xl" fontWeight="bold" color={textColor}>{t('image.dropImageHere')}</Text>
                                                 <Text color={grayText}>{t('image.supportedFormats')}</Text>
                                             </VStack>
@@ -484,7 +484,7 @@ export default function ImageFormatter() {
                                         {mobilePreview ? (
                                             <VStack spacing={4}>
                                                 <Box position="relative">
-                                                    <Image src={mobilePreview} boxSize="200px" objectFit="contain" borderRadius="xl" shadow="lg" bg="gray.100" />
+                                                    <Image src={mobilePreview} alt="App icon preview" boxSize="200px" objectFit="contain" borderRadius="xl" shadow="lg" bg="gray.100" />
                                                     <Icon as={MdCheckCircle} color="green.400" position="absolute" top="-10px" right="-10px" boxSize="30px" bg="white" borderRadius="full" />
                                                 </Box>
                                                 <VStack spacing={0}>

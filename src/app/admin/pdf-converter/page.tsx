@@ -24,7 +24,7 @@ import {
 } from 'react-icons/fa';
 import { BsFileEarmarkPdfFill, BsFileEarmarkImageFill } from 'react-icons/bs';
 import { MdPictureAsPdf, MdImage } from 'react-icons/md';
-import { useState, useEffect } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import PdfModal from './PdfModal';
 import { useLanguage } from '../../../contexts/LanguageContext';
 
@@ -59,6 +59,8 @@ const tools: PdfTool[] = [
     { id: 'merge-pdfs', titleKey: 'pdf.mergePdfs', descKey: 'pdf.mergePdfsDesc', icon: FaObjectGroup, color: '#38A169', bgColor: '#C6F6D5' },
 ];
 
+const subscribeNoop = () => () => {};
+
 export default function PdfConverter() {
     const { language, t } = useLanguage();
     const textColor = useColorModeValue('secondaryGray.900', 'white');
@@ -66,11 +68,7 @@ export default function PdfConverter() {
     const grayText = useColorModeValue('gray.500', 'gray.400');
 
     // Hydration fix
-    const [isMounted, setIsMounted] = useState(false);
-
-    useEffect(() => {
-        setIsMounted(true);
-    }, []);
+    const isMounted = useSyncExternalStore(subscribeNoop, () => true, () => false);
 
     // Modal State
     const { isOpen, onOpen, onClose } = useDisclosure();
@@ -133,7 +131,7 @@ export default function PdfConverter() {
                         flexDirection="column"
                         alignItems="flex-start"
                         justifyContent="space-between"
-                        h="200px"
+                        minH="200px"
                         border="2px solid transparent"
                     >
                         <Flex direction="column" w="100%" h="100%">

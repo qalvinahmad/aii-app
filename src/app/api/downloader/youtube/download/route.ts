@@ -14,7 +14,7 @@ function findFfmpeg(): string | null {
     ];
 
     for (const p of possiblePaths) {
-        if (fs.existsSync(p)) {
+        if (fs.existsSync(/*turbopackIgnore: true*/ p)) {
             return p;
         }
     }
@@ -22,7 +22,7 @@ function findFfmpeg(): string | null {
     // Try to find via 'which' command
     try {
         const result = execSync('which ffmpeg', { encoding: 'utf8' }).trim();
-        if (result && fs.existsSync(result)) {
+        if (result && fs.existsSync(/*turbopackIgnore: true*/ result)) {
             return result;
         }
     } catch (e) {
@@ -56,7 +56,7 @@ export async function GET(request: Request) {
     const tempDir = os.tmpdir();
     const uniqueId = Math.random().toString(36).substr(2, 9);
     const tempFilePath = path.join(tempDir, `download-${uniqueId}.%(ext)s`);
-    const ytDlpPath = path.join(process.cwd(), 'bin', 'yt-dlp');
+    const ytDlpPath = path.join(/*turbopackIgnore: true*/ process.cwd(), 'bin', 'yt-dlp');
 
     try {
         const headers = new Headers();
@@ -127,7 +127,7 @@ export async function GET(request: Request) {
 
         // Method 1: Parse from stdout for merged file
         const mergeMatch = outputData.match(/Merging formats into "(.+?)"/);
-        if (mergeMatch && mergeMatch[1] && fs.existsSync(mergeMatch[1])) {
+        if (mergeMatch && mergeMatch[1] && fs.existsSync(/*turbopackIgnore: true*/ mergeMatch[1])) {
             finalFilePath = mergeMatch[1];
             console.log('[YouTube Download] Found merged file:', finalFilePath);
         }
@@ -137,7 +137,7 @@ export async function GET(request: Request) {
             const destMatch = outputData.match(/\[download\] Destination: (.+)/);
             if (destMatch && destMatch[1]) {
                 const destPath = destMatch[1].trim();
-                if (fs.existsSync(destPath)) {
+                if (fs.existsSync(/*turbopackIgnore: true*/ destPath)) {
                     finalFilePath = destPath;
                     console.log('[YouTube Download] Found destination file:', finalFilePath);
                 }
@@ -147,7 +147,7 @@ export async function GET(request: Request) {
         // Method 3: Already downloaded check
         if (!finalFilePath) {
             const alreadyMatch = outputData.match(/\[download\] (.+?) has already been downloaded/);
-            if (alreadyMatch && alreadyMatch[1] && fs.existsSync(alreadyMatch[1])) {
+            if (alreadyMatch && alreadyMatch[1] && fs.existsSync(/*turbopackIgnore: true*/ alreadyMatch[1])) {
                 finalFilePath = alreadyMatch[1];
                 console.log('[YouTube Download] Found already downloaded file:', finalFilePath);
             }
@@ -155,7 +155,7 @@ export async function GET(request: Request) {
 
         // Method 4: Search temp directory for our file
         if (!finalFilePath) {
-            const files = fs.readdirSync(tempDir);
+            const files = fs.readdirSync(/*turbopackIgnore: true*/ tempDir);
             const match = files.find(f => f.startsWith(`download-${uniqueId}`));
             if (match) {
                 finalFilePath = path.join(tempDir, match);
@@ -163,7 +163,7 @@ export async function GET(request: Request) {
             }
         }
 
-        if (!finalFilePath || !fs.existsSync(finalFilePath)) {
+        if (!finalFilePath || !fs.existsSync(/*turbopackIgnore: true*/ finalFilePath)) {
             console.error('[YouTube Download] Could not find output file');
             console.error('[YouTube Download] stdout:', outputData);
             console.error('[YouTube Download] stderr:', errorData);
@@ -171,7 +171,7 @@ export async function GET(request: Request) {
         }
 
         // Get file info
-        const stats = fs.statSync(finalFilePath);
+        const stats = fs.statSync(/*turbopackIgnore: true*/ finalFilePath);
         const finalExt = path.extname(finalFilePath).replace('.', '') || 'mp4';
         const filenameForBrowser = `${safeTitle}.${finalExt}`;
 
@@ -181,13 +181,13 @@ export async function GET(request: Request) {
         headers.set('Content-Type', finalExt === 'webm' ? 'video/webm' : 'video/mp4');
         headers.set('Content-Length', stats.size.toString());
 
-        const fileStream = fs.createReadStream(finalFilePath);
+        const fileStream = fs.createReadStream(/*turbopackIgnore: true*/ finalFilePath);
 
         // Cleanup after stream ends
         fileStream.on('close', () => {
             try {
-                if (fs.existsSync(finalFilePath)) {
-                    fs.unlinkSync(finalFilePath);
+                if (fs.existsSync(/*turbopackIgnore: true*/ finalFilePath)) {
+                    fs.unlinkSync(/*turbopackIgnore: true*/ finalFilePath);
                     console.log('[YouTube Download] Cleaned up temp file');
                 }
             } catch (e) {
@@ -201,9 +201,9 @@ export async function GET(request: Request) {
         console.error('[YouTube Download] Error:', error);
 
         // Cleanup any temp files
-        const files = fs.readdirSync(tempDir);
+        const files = fs.readdirSync(/*turbopackIgnore: true*/ tempDir);
         files.filter(f => f.startsWith(`download-${uniqueId}`)).forEach(f => {
-            try { fs.unlinkSync(path.join(tempDir, f)); } catch (e) { }
+            try { fs.unlinkSync(/*turbopackIgnore: true*/ path.join(tempDir, f)); } catch (e) { }
         });
 
         return NextResponse.json({

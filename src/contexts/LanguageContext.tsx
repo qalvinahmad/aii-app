@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
+import React, { createContext, useContext, useSyncExternalStore, ReactNode } from 'react';
 
 type Language = 'en' | 'id';
 
@@ -201,19 +201,27 @@ const translations: Record<Language, Record<string, string>> = {
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
-    const [language, setLanguage] = useState<Language>('en');
+const LANGUAGE_EVENT = 'aii-language-change';
 
-    useEffect(() => {
-        const storedLang = localStorage.getItem('language') as Language;
-        if (storedLang && (storedLang === 'en' || storedLang === 'id')) {
-            setLanguage(storedLang);
-        }
-    }, []);
+function readStoredLanguage(): Language {
+    return localStorage.getItem('language') === 'id' ? 'id' : 'en';
+}
+
+function subscribeLanguage(onChange: () => void) {
+    window.addEventListener('storage', onChange);
+    window.addEventListener(LANGUAGE_EVENT, onChange);
+    return () => {
+        window.removeEventListener('storage', onChange);
+        window.removeEventListener(LANGUAGE_EVENT, onChange);
+    };
+}
+
+export function LanguageProvider({ children }: { children: ReactNode }) {
+    const language = useSyncExternalStore(subscribeLanguage, readStoredLanguage, () => 'en' as Language);
 
     const handleSetLanguage = (lang: Language) => {
-        setLanguage(lang);
         localStorage.setItem('language', lang);
+        window.dispatchEvent(new Event(LANGUAGE_EVENT));
     };
 
     const t = (key: string): string => {

@@ -11,7 +11,7 @@ export async function POST(request: Request) {
             return NextResponse.json({ error: 'Invalid URL' }, { status: 400 });
         }
 
-        const ytDlpPath = path.join(process.cwd(), 'bin', 'yt-dlp');
+        const ytDlpPath = path.join(/*turbopackIgnore: true*/ process.cwd(), 'bin', 'yt-dlp');
 
         // Spawn yt-dlp to get JSON info
         const ytDlpProcess = spawn(ytDlpPath, [

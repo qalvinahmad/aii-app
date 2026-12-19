@@ -3,6 +3,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import PdfConverter from './page';
 import { ChakraProvider } from '@chakra-ui/react';
 import '@testing-library/jest-dom';
+import { LanguageProvider } from 'contexts/LanguageContext';
 
 // Setup Mocks
 const mockElectronAPI = {
@@ -57,7 +58,9 @@ afterEach(() => {
 const renderComponent = () => {
     return render(
         <ChakraProvider>
-            <PdfConverter />
+            <LanguageProvider>
+                <PdfConverter />
+            </LanguageProvider>
         </ChakraProvider>
     );
 };

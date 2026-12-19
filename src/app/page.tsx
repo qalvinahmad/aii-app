@@ -46,7 +46,8 @@ export default function Home() {
 
         <VStack spacing={2}>
           <Heading
-            size="4xl"
+            fontSize={{ base: '5xl', md: '7xl' }}
+            lineHeight="1.1"
             fontWeight="900"
             letterSpacing="-1px"
             bgGradient={brandGradient}
@@ -54,7 +55,7 @@ export default function Home() {
           >
             All Downloader
           </Heading>
-          <Text fontSize="xl" color="gray.500" maxW="500px" fontWeight="500">
+          <Text fontSize={{ base: 'lg', md: 'xl' }} color="gray.500" maxW="500px" fontWeight="500">
             The ultimate suite for downloading videos, converting PDFs, and formatting images.
           </Text>
         </VStack>

@@ -21,6 +21,10 @@ const nextConfig = {
     // Make ENV
     unoptimized: true,
   },
+  // The YouTube API routes run the bundled yt-dlp binary at runtime.
+  outputFileTracingIncludes: {
+    '/api/downloader/youtube/*': ['./bin/yt-dlp'],
+  },
   turbopack: {
     root: process.cwd(),
   },
